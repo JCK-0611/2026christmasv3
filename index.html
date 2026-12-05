@@ -21,7 +21,7 @@
     <section id="view-activity" class="view-section active">
       <div class="progress-bar">
         <span id="step-indicator">1 / 6 단계</span>
-        <span id="save-status">로컬 임시 저장됨</span>
+        <span id="save-status">자동 저장됨</span>
       </div>
 
       <div id="step-1" class="step-card active">
@@ -98,7 +98,7 @@
         <h2>우리 반 타임캡슐 & 어워즈 결과 발표</h2>
         <div class="result-box">
           <h3>타임캡슐 최다 언급 이벤트</h3>
-          <p id="top-capsule-event" class="highlight-result">집계 대기 중...</p>
+          <p id="top-capsule-event" class="highlight-result">집계 중...</p>
           <ul id="capsule-ranking-list" class="ranking-list"></ul>
         </div>
         <div class="result-box">
@@ -106,15 +106,15 @@
           <div class="award-winners">
             <div class="winner-card">
               <span class="award-title">올해의 분위기 메이커상</span>
-              <strong id="winner-mood">집계 대기 중...</strong>
+              <strong id="winner-mood">집계 중...</strong>
             </div>
             <div class="winner-card">
               <span class="award-title">리액션상</span>
-              <strong id="winner-reaction">집계 대기 중...</strong>
+              <strong id="winner-reaction">집계 중...</strong>
             </div>
             <div class="winner-card">
               <span class="award-title">숨은 능력자상</span>
-              <strong id="winner-hidden">집계 대기 중...</strong>
+              <strong id="winner-hidden">집계 중...</strong>
             </div>
           </div>
         </div>
@@ -141,14 +141,15 @@
       <div class="status-grid">
         <div class="status-card full-width">
           <h2>우리 반 디지털 크리스마스 트리</h2>
-          <p class="desc">장식을 클릭하면 친구가 남긴 메시지를 읽을 수 있습니다.</p>
-          <div class="tree-stage">
-            <div class="tree-triangle">
-              <div id="tree-ornaments-area" class="tree-ornaments-area"></div>
-            </div>
-            <div class="tree-trunk"></div>
+          <p class="desc">트리에 달린 오너먼트를 클릭하면 친구가 보낸 크리스마스 편지를 읽을 수 있습니다.</p>
+          <div class="tree-wrapper">
+            <svg class="christmas-tree-svg" viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg">
+              <rect x="184" y="345" width="32" height="75" fill="#7c471b" stroke="#5a3210" stroke-width="2" />
+              <path d="M 200 68 L 118 182 L 154 182 L 96 264 L 138 264 L 74 345 Q 200 356 326 345 L 262 264 L 304 264 L 246 182 L 282 182 Z" fill="#0d8a38" stroke="#086327" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="200,16 211,42 239,44 217,62 224,90 200,74 176,90 183,62 161,44 189,42" fill="#facc15" stroke="#eab308" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+            <div id="tree-ornaments-area" class="tree-ornaments-overlay"></div>
           </div>
-          <div id="selected-message-box" class="message-viewer">트리의 오너먼트를 눌러 메시지를 확인하세요.</div>
         </div>
 
         <div class="status-card">
@@ -164,6 +165,22 @@
       </div>
     </section>
   </main>
+
+  <div id="letter-modal" class="modal-backdrop">
+    <div class="letter-paper">
+      <button id="close-letter-btn" class="close-letter-btn" aria-label="닫기">✕</button>
+      <div class="letter-header">
+        <span id="letter-ornament" class="letter-ornament-icon">⭐</span>
+        <span class="letter-title">우리 반에게 도착한 크리스마스 편지</span>
+      </div>
+      <div class="letter-body">
+        <p id="letter-content"></p>
+      </div>
+      <div class="letter-footer">
+        From. <strong id="letter-author">익명</strong>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
