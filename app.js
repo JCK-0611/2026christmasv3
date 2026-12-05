@@ -49,6 +49,12 @@ const awardReactionInput = document.getElementById("award-reaction");
 const awardHiddenInput = document.getElementById("award-hidden");
 const treeMessageInput = document.getElementById("tree-message-input");
 
+const letterModal = document.getElementById("letter-modal");
+const closeLetterBtn = document.getElementById("close-letter-btn");
+const letterOrnament = document.getElementById("letter-ornament");
+const letterContent = document.getElementById("letter-content");
+const letterAuthor = document.getElementById("letter-author");
+
 function createSnow() {
   const container = document.getElementById("snow-container");
   for (let i = 0; i < 30; i++) {
@@ -62,6 +68,23 @@ function createSnow() {
     container.appendChild(flake);
   }
 }
+
+function openLetterModal(ornament, author, message) {
+  letterOrnament.textContent = ornament || "⭐";
+  letterAuthor.textContent = author || "익명";
+  letterContent.textContent = message;
+  letterModal.classList.add("open");
+}
+
+closeLetterBtn.addEventListener("click", () => {
+  letterModal.classList.remove("open");
+});
+
+letterModal.addEventListener("click", (e) => {
+  if (e.target === letterModal) {
+    letterModal.classList.remove("open");
+  }
+});
 
 function loadLocalState() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -293,10 +316,10 @@ function listenClassData() {
       if (item.treeMessage) {
         const btn = document.createElement("button");
         btn.className = "tree-ornament-btn";
-        btn.textContent = `${item.ornament || "⭐"} ${item.nickname}`;
+        btn.textContent = item.ornament || "⭐";
+        btn.title = "클릭해서 편지 읽기";
         btn.addEventListener("click", () => {
-          document.getElementById("selected-message-box").textContent =
-            `[${item.nickname}] ${item.treeMessage}`;
+          openLetterModal(item.ornament, item.nickname, item.treeMessage);
         });
         treeArea.appendChild(btn);
       }
