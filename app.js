@@ -34,6 +34,8 @@ let state = {
   treeMessage: ""
 };
 
+let latestSubmissions = [];
+
 const tabActivity = document.getElementById("tab-activity");
 const tabStatus = document.getElementById("tab-status");
 const viewActivity = document.getElementById("view-activity");
@@ -145,6 +147,8 @@ async function saveProgress() {
   } else {
     saveStatus.textContent = "로컬 임시 저장됨";
   }
+
+  renderDashboard(latestSubmissions);
 }
 
 function goToStep(stepNumber) {
@@ -178,6 +182,7 @@ tabStatus.addEventListener("click", async () => {
   tabActivity.classList.remove("active");
   viewStatus.classList.add("active");
   viewActivity.classList.remove("active");
+  renderDashboard(latestSubmissions);
 });
 
 [
@@ -277,110 +282,129 @@ function getSortedRanking(countsMap) {
   return Object.entries(countsMap).sort((a, b) => b[1] - a[1]);
 }
 
+function renderDashboard(cloudList) {
+  const mergedMap = new Map();
+  cloudList.forEach((item) => {
+    if (item && item.nickname) {
+      mergedMap.set(item.nickname, item);
+    }
+  });
+  if (state.nickname) {
+    const existing = mergedMap.get(state.nickname) || {};
+    mergedMap.set(state.nickname, { ...existing, ...state });
+  }
+
+  const submissions = Array.from(mergedMap.values());
+
+  const eventCounts = {};
+  const moodCounts = {};
+  const reactionCounts = {};
+  const hiddenCounts = {};
+
+  const treeArea = document.getElementById("tree-ornaments-area");
+  const statusCapsuleList = document.getElementById("status-capsule-list");
+  treeArea.innerHTML = "";
+  statusCapsuleList.innerHTML = "";
+
+  submissions.forEach((item) => {
+    if (item.capsuleEvent) {
+      const normalizedEvent = item.capsuleEvent.replace(/\s+/g, "");
+      if (!eventCounts[normalizedEvent]) {
+        eventCounts[normalizedEvent] = { label: item.capsuleEvent, count: 0 };
+      }
+      eventCounts[normalizedEvent].count += 1;
+    }
+
+    if (item.awardMood) {
+      moodCounts[item.awardMood] = (moodCounts[item.awardMood] || 0) + 1;
+    }
+    if (item.awardReaction) {
+      reactionCounts[item.awardReaction] = (reactionCounts[item.awardReaction] || 0) + 1;
+    }
+    if (item.awardHidden) {
+      hiddenCounts[item.awardHidden] = (hiddenCounts[item.awardHidden] || 0) + 1;
+    }
+
+    if (item.treeMessage && item.treeMessage.trim().length > 0) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tree-ornament-btn";
+      btn.textContent = item.ornament || "⭐";
+      btn.title = "클릭해서 편지 읽기";
+      btn.addEventListener("click", () => {
+        openLetterModal(item.ornament, item.nickname, item.treeMessage);
+      });
+      treeArea.appendChild(btn);
+    }
+
+    if (item.capsuleEvent || item.capsuleDetail) {
+      const div = document.createElement("div");
+      div.className = "capsule-item";
+      div.innerHTML = `
+        <div class="capsule-item-header">
+          <strong>${item.capsuleEvent || "추억"}</strong>
+          <span>by ${item.nickname}</span>
+        </div>
+        <p>${item.capsuleDetail || ""}</p>
+      `;
+      statusCapsuleList.appendChild(div);
+    }
+  });
+
+  const sortedEvents = Object.values(eventCounts).sort((a, b) => b.count - a.count);
+  const topEventText =
+    sortedEvents.length > 0
+      ? `${sortedEvents[0].label} (${sortedEvents[0].count}명 언급)`
+      : "아직 등록된 추억 없음";
+
+  document.getElementById("top-capsule-event").textContent = topEventText;
+  document.getElementById("status-top-event").textContent = topEventText;
+
+  const capsuleRankingList = document.getElementById("capsule-ranking-list");
+  capsuleRankingList.innerHTML = "";
+  sortedEvents.slice(0, 5).forEach((ev, idx) => {
+    const li = document.createElement("li");
+    li.textContent = `${idx + 1}위: ${ev.label} (${ev.count}명)`;
+    capsuleRankingList.appendChild(li);
+  });
+
+  document.getElementById("winner-mood").textContent = getTopWinners(moodCounts);
+  document.getElementById("winner-reaction").textContent = getTopWinners(reactionCounts);
+  document.getElementById("winner-hidden").textContent = getTopWinners(hiddenCounts);
+
+  const awardsSummary = document.getElementById("status-awards-summary");
+  const categories = [
+    { title: "올해의 분위기 메이커상", data: moodCounts },
+    { title: "리액션상", data: reactionCounts },
+    { title: "숨은 능력자상", data: hiddenCounts }
+  ];
+
+  awardsSummary.innerHTML = "";
+  categories.forEach((cat) => {
+    const ranked = getSortedRanking(cat.data);
+    const group = document.createElement("div");
+    group.className = "award-group";
+    const text =
+      ranked.length > 0
+        ? ranked.map(([name, cnt], i) => `${i + 1}위 ${name}(${cnt}표)`).join(" · ")
+        : "아직 투표 내역이 없습니다.";
+    group.innerHTML = `<h4>${cat.title}</h4><p>${text}</p>`;
+    awardsSummary.appendChild(group);
+  });
+}
+
 function listenClassData() {
   onSnapshot(collection(db, "class2026_submissions"), (snapshot) => {
-    const submissions = [];
+    const list = [];
     snapshot.forEach((docSnap) => {
-      submissions.push(docSnap.data());
+      list.push(docSnap.data());
     });
-
-    const eventCounts = {};
-    const moodCounts = {};
-    const reactionCounts = {};
-    const hiddenCounts = {};
-
-    const treeArea = document.getElementById("tree-ornaments-area");
-    const statusCapsuleList = document.getElementById("status-capsule-list");
-    treeArea.innerHTML = "";
-    statusCapsuleList.innerHTML = "";
-
-    submissions.forEach((item) => {
-      if (item.capsuleEvent) {
-        const normalizedEvent = item.capsuleEvent.replace(/\s+/g, "");
-        if (!eventCounts[normalizedEvent]) {
-          eventCounts[normalizedEvent] = { label: item.capsuleEvent, count: 0 };
-        }
-        eventCounts[normalizedEvent].count += 1;
-      }
-
-      if (item.awardMood) {
-        moodCounts[item.awardMood] = (moodCounts[item.awardMood] || 0) + 1;
-      }
-      if (item.awardReaction) {
-        reactionCounts[item.awardReaction] = (reactionCounts[item.awardReaction] || 0) + 1;
-      }
-      if (item.awardHidden) {
-        hiddenCounts[item.awardHidden] = (hiddenCounts[item.awardHidden] || 0) + 1;
-      }
-
-      if (item.treeMessage) {
-        const btn = document.createElement("button");
-        btn.className = "tree-ornament-btn";
-        btn.textContent = item.ornament || "⭐";
-        btn.title = "클릭해서 편지 읽기";
-        btn.addEventListener("click", () => {
-          openLetterModal(item.ornament, item.nickname, item.treeMessage);
-        });
-        treeArea.appendChild(btn);
-      }
-
-      if (item.capsuleEvent || item.capsuleDetail) {
-        const div = document.createElement("div");
-        div.className = "capsule-item";
-        div.innerHTML = `
-          <div class="capsule-item-header">
-            <strong>${item.capsuleEvent || "추억"}</strong>
-            <span>by ${item.nickname}</span>
-          </div>
-          <p>${item.capsuleDetail || ""}</p>
-        `;
-        statusCapsuleList.appendChild(div);
-      }
-    });
-
-    const sortedEvents = Object.values(eventCounts).sort((a, b) => b.count - a.count);
-    const topEventText =
-      sortedEvents.length > 0
-        ? `${sortedEvents[0].label} (${sortedEvents[0].count}명 언급)`
-        : "아직 등록된 추억 없음";
-
-    document.getElementById("top-capsule-event").textContent = topEventText;
-    document.getElementById("status-top-event").textContent = topEventText;
-
-    const capsuleRankingList = document.getElementById("capsule-ranking-list");
-    capsuleRankingList.innerHTML = "";
-    sortedEvents.slice(0, 5).forEach((ev, idx) => {
-      const li = document.createElement("li");
-      li.textContent = `${idx + 1}위: ${ev.label} (${ev.count}명)`;
-      capsuleRankingList.appendChild(li);
-    });
-
-    document.getElementById("winner-mood").textContent = getTopWinners(moodCounts);
-    document.getElementById("winner-reaction").textContent = getTopWinners(reactionCounts);
-    document.getElementById("winner-hidden").textContent = getTopWinners(hiddenCounts);
-
-    const awardsSummary = document.getElementById("status-awards-summary");
-    const categories = [
-      { title: "올해의 분위기 메이커상", data: moodCounts },
-      { title: "리액션상", data: reactionCounts },
-      { title: "숨은 능력자상", data: hiddenCounts }
-    ];
-
-    awardsSummary.innerHTML = "";
-    categories.forEach((cat) => {
-      const ranked = getSortedRanking(cat.data);
-      const group = document.createElement("div");
-      group.className = "award-group";
-      const text =
-        ranked.length > 0
-          ? ranked.map(([name, cnt], i) => `${i + 1}위 ${name}(${cnt}표)`).join(" · ")
-          : "아직 투표 내역이 없습니다.";
-      group.innerHTML = `<h4>${cat.title}</h4><p>${text}</p>`;
-      awardsSummary.appendChild(group);
-    });
+    latestSubmissions = list;
+    renderDashboard(latestSubmissions);
   });
 }
 
 createSnow();
 loadLocalState();
+renderDashboard([]);
 listenClassData();
