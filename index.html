@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 우리 반 크리스마스</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="snow-container"></div>
+
+  <header class="navbar">
+    <div class="nav-brand">2026 우리 반 크리스마스</div>
+    <nav class="nav-links">
+      <button id="tab-activity" class="nav-btn active">활동하기</button>
+      <button id="tab-status" class="nav-btn">우리반 현황</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="view-activity" class="view-section active">
+      <div class="progress-bar">
+        <span id="step-indicator">1 / 6 단계</span>
+        <span id="save-status">로컬 임시 저장됨</span>
+      </div>
+
+      <div id="step-1" class="step-card active">
+        <h1>우리 반 연말 이벤트 입장</h1>
+        <p class="notice-highlight">닉네임은 최대한 우리 반이 아닌 자기 자신의 특징을 살려서!</p>
+        <div class="form-group">
+          <label for="nickname-input">내 닉네임</label>
+          <input type="text" id="nickname-input" placeholder="예: 매점빵순이, 100m달리기왕" maxlength="20">
+        </div>
+        <div class="btn-row right">
+          <button id="btn-step1-next" class="primary-btn">입장하기</button>
+        </div>
+      </div>
+
+      <div id="step-2" class="step-card">
+        <h2>1. 우리 반 추억 타임캡슐</h2>
+        <p class="desc">올해 우리 반에서 가장 기억에 남았던 일이나 이벤트를 적어주세요.</p>
+        <div class="form-group">
+          <label for="capsule-event-input">가장 기억에 남는 이벤트 제목 (단어/짧은 구절)</label>
+          <input type="text" id="capsule-event-input" placeholder="예: 체육대회 줄다리기, 수학여행 장기자랑" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label for="capsule-detail-input">그때의 추억 이야기</label>
+          <textarea id="capsule-detail-input" rows="4" placeholder="어떤 일이 있었는지 자유롭게 적어주세요."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="secondary-btn prev-btn" data-prev="1">이전</button>
+          <button id="btn-step2-next" class="primary-btn">저장하고 다음으로</button>
+        </div>
+      </div>
+
+      <div id="step-3" class="step-card">
+        <h2>2. 2026 우리 반 어워즈 & 투표소</h2>
+        <p class="notice-warning">투표할 때는 무조건 친구 이름 세 글자를 모두, 오타 없이 정확하게 써주세요!</p>
+        <div class="form-group">
+          <label for="award-mood">올해의 분위기 메이커상</label>
+          <input type="text" id="award-mood" placeholder="이름 세 글자 입력" maxlength="3">
+        </div>
+        <div class="form-group">
+          <label for="award-reaction">리액션상</label>
+          <input type="text" id="award-reaction" placeholder="이름 세 글자 입력" maxlength="3">
+        </div>
+        <div class="form-group">
+          <label for="award-hidden">숨은 능력자상</label>
+          <input type="text" id="award-hidden" placeholder="이름 세 글자 입력" maxlength="3">
+        </div>
+        <div class="btn-row">
+          <button class="secondary-btn prev-btn" data-prev="2">이전</button>
+          <button id="btn-step3-next" class="primary-btn">투표하고 다음으로</button>
+        </div>
+      </div>
+
+      <div id="step-4" class="step-card">
+        <h2>3. 우리 반만의 디지털 트리 꾸미기</h2>
+        <p class="desc">트리에 달 장식을 고르고 올해 우리 반에게 하고 싶은 말을 남겨주세요.</p>
+        <div class="ornament-selector" id="ornament-selector">
+          <button type="button" class="ornament-option selected" data-ornament="⭐">⭐ 별</button>
+          <button type="button" class="ornament-option" data-ornament="🔔">🔔 종</button>
+          <button type="button" class="ornament-option" data-ornament="🧦">🧦 양말</button>
+          <button type="button" class="ornament-option" data-ornament="🍬">🍬 지팡이</button>
+          <button type="button" class="ornament-option" data-ornament="🎁">🎁 선물</button>
+        </div>
+        <div class="form-group">
+          <label for="tree-message-input">우리 반에게 남기는 한마디</label>
+          <textarea id="tree-message-input" rows="4" placeholder="1년 동안 함께해서 고마웠어!"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="secondary-btn prev-btn" data-prev="3">이전</button>
+          <button id="btn-step4-next" class="primary-btn">트리에 걸고 결과 보기</button>
+        </div>
+      </div>
+
+      <div id="step-5" class="step-card">
+        <h2>우리 반 타임캡슐 & 어워즈 결과 발표</h2>
+        <div class="result-box">
+          <h3>타임캡슐 최다 언급 이벤트</h3>
+          <p id="top-capsule-event" class="highlight-result">집계 대기 중...</p>
+          <ul id="capsule-ranking-list" class="ranking-list"></ul>
+        </div>
+        <div class="result-box">
+          <h3>2026 우리 반 어워즈 수상자</h3>
+          <div class="award-winners">
+            <div class="winner-card">
+              <span class="award-title">올해의 분위기 메이커상</span>
+              <strong id="winner-mood">집계 대기 중...</strong>
+            </div>
+            <div class="winner-card">
+              <span class="award-title">리액션상</span>
+              <strong id="winner-reaction">집계 대기 중...</strong>
+            </div>
+            <div class="winner-card">
+              <span class="award-title">숨은 능력자상</span>
+              <strong id="winner-hidden">집계 대기 중...</strong>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="secondary-btn prev-btn" data-prev="4">이전</button>
+          <button id="btn-step5-next" class="primary-btn">마지막 인사로</button>
+        </div>
+      </div>
+
+      <div id="step-6" class="step-card ending-card">
+        <div class="ending-tree">🎄</div>
+        <h1 class="merry-title">Merry Christmas!!!</h1>
+        <p class="ending-sub">2026년 한 해 동안 우리 반과 함께해서 정말 행복했습니다.</p>
+        <p class="ending-sub">상단의 <strong>우리반 현황</strong> 탭에서 친구들이 꾸민 트리와 추억을 모두 확인해보세요!</p>
+        <div class="btn-row center">
+          <button id="btn-go-status" class="primary-btn">우리반 현황 보러가기</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-status" class="view-section">
+      <h1>우리반 실시간 현황</h1>
+
+      <div class="status-grid">
+        <div class="status-card full-width">
+          <h2>우리 반 디지털 크리스마스 트리</h2>
+          <p class="desc">장식을 클릭하면 친구가 남긴 메시지를 읽을 수 있습니다.</p>
+          <div class="tree-stage">
+            <div class="tree-triangle">
+              <div id="tree-ornaments-area" class="tree-ornaments-area"></div>
+            </div>
+            <div class="tree-trunk"></div>
+          </div>
+          <div id="selected-message-box" class="message-viewer">트리의 오너먼트를 눌러 메시지를 확인하세요.</div>
+        </div>
+
+        <div class="status-card">
+          <h2>타임캡슐 추억 모음</h2>
+          <p class="top-event-banner">최다 언급 이벤트: <strong id="status-top-event">-</strong></p>
+          <div id="status-capsule-list" class="scroll-list"></div>
+        </div>
+
+        <div class="status-card">
+          <h2>우리 반 어워즈 실시간 순위</h2>
+          <div id="status-awards-summary" class="awards-detail"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
