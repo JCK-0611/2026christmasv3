@@ -343,6 +343,28 @@ textarea:focus {
   max-width: 560px;
   height: 615px;
   margin: 0.5rem auto 0;
+  perspective: 1100px;
+  perspective-origin: 50% 38%;
+}
+
+.tree-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(2deg) rotateY(-3deg);
+  animation: treeSway 7s ease-in-out infinite;
+}
+
+.tree-shadow {
+  position: absolute;
+  left: 18%;
+  bottom: 1.5%;
+  width: 64%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 72%);
+  transform: rotateX(72deg) translateZ(-30px);
+  filter: blur(3px);
 }
 
 .christmas-tree-svg {
@@ -352,7 +374,9 @@ textarea:focus {
   height: 100%;
   z-index: 1;
   pointer-events: none;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(18px 20px 18px rgba(0, 0, 0, 0.42));
+  transform: translateZ(18px);
+  transform-style: preserve-3d;
 }
 
 .tree-ornaments-overlay {
@@ -369,6 +393,8 @@ textarea:focus {
   gap: 0.55rem;
   z-index: 5;
   pointer-events: auto;
+  transform: translateZ(52px);
+  transform-style: preserve-3d;
 }
 
 .tree-ornament-btn {
@@ -383,14 +409,32 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.18s, background 0.18s;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s, background 0.18s, box-shadow 0.18s;
+  box-shadow:
+    inset -5px -6px 8px rgba(0, 0, 0, 0.22),
+    inset 4px 4px 7px rgba(255, 255, 255, 0.38),
+    5px 7px 12px rgba(0, 0, 0, 0.38);
+  transform: translateZ(12px);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
 }
 
 .tree-ornament-btn:hover {
-  transform: scale(1.25);
+  transform: translateZ(30px) scale(1.25);
   background: #fbbf24;
   border-color: #ffffff;
+  box-shadow:
+    inset -4px -5px 8px rgba(180, 83, 9, 0.25),
+    inset 4px 4px 7px rgba(255, 255, 255, 0.55),
+    8px 12px 18px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes treeSway {
+  0%, 100% {
+    transform: rotateX(2deg) rotateY(-3deg);
+  }
+  50% {
+    transform: rotateX(1deg) rotateY(3deg);
+  }
 }
 
 .top-event-banner {
