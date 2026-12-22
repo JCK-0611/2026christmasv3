@@ -56,6 +56,20 @@ const closeLetterBtn = document.getElementById("close-letter-btn");
 const letterOrnament = document.getElementById("letter-ornament");
 const letterContent = document.getElementById("letter-content");
 const letterAuthor = document.getElementById("letter-author");
+const mapLinkBtn = document.querySelector(".map-link-btn");
+
+function updateMapLink() {
+  if (!mapLinkBtn) return;
+  if (state.nickname) {
+    const params = new URLSearchParams({
+      nickname: state.nickname,
+      ornament: state.ornament
+    });
+    mapLinkBtn.href = `https://5-2christmas.vercel.app?${params.toString()}`;
+  } else {
+    mapLinkBtn.href = "https://5-2christmas.vercel.app";
+  }
+}
 
 function createSnow() {
   const container = document.getElementById("snow-container");
@@ -105,6 +119,7 @@ function loadLocalState() {
     btn.classList.toggle("selected", btn.dataset.ornament === state.ornament);
   });
 
+  updateMapLink();
   goToStep(state.currentStep);
 }
 
@@ -121,6 +136,7 @@ function collectCurrentInputs() {
 async function saveProgress() {
   collectCurrentInputs();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateMapLink();
   saveStatus.textContent = "저장 중...";
 
   if (state.nickname) {
@@ -197,6 +213,7 @@ tabStatus.addEventListener("click", async () => {
   el.addEventListener("input", () => {
     collectCurrentInputs();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateMapLink();
     saveStatus.textContent = "입력 내용 임시 저장됨";
   });
 });
